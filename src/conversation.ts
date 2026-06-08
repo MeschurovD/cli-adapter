@@ -1,5 +1,11 @@
 import { Run } from './run.js';
-import type { AgentConfig, AgentResult, AgentRunInput } from './types.js';
+import { resolveAgentConfig } from './config.js';
+import type {
+  AgentConfig,
+  AgentResult,
+  AgentRunInput,
+  ResolvedAgentConfig,
+} from './types.js';
 
 /** A single prompt in a conversation. sessionId is managed by the Conversation. */
 export type ConversationInput = string | Omit<AgentRunInput, 'sessionId'>;
@@ -36,7 +42,11 @@ export class Conversation {
 
   private busy = false;
 
-  constructor(private readonly config: AgentConfig) {}
+  private readonly config: ResolvedAgentConfig;
+
+  constructor(config: AgentConfig) {
+    this.config = resolveAgentConfig(config);
+  }
 
   /**
    * Start a turn and return the Run for live events / reporter / wait().

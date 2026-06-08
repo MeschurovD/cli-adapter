@@ -11,7 +11,7 @@
  * prompts). opencode/claude default to insecureTls; codex is unaffected by it.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -67,6 +67,18 @@ async function runOffline(): Promise<void> {
   check('codex: file.changed emitted once (dedup)', count(cx, 'file.changed') === 1);
   check('codex: two assistant messages', count(cx, 'agent.message') === 2);
   check('codex: reconnect errors filtered (no agent.error)', count(cx, 'agent.error') === 0);
+
+  section('Built-in type shorthand against the fake stub');
+  const binDir = mkdtempSync(join(tmpdir(), 'smoke-bin-'));
+  symlinkSync(join(here, 'fake-opencode.mjs'), join(binDir, 'opencode'));
+  const shorthand = createAgent({
+    type: 'opencode',
+    cwd: freshRepo('smoke-shorthand-'),
+    env: { PATH: `${binDir}:${process.env.PATH ?? ''}` },
+  });
+  const shorthandResult = await shorthand.run({ task: 'shorthand run' });
+  check('type shorthand: run ok', shorthandResult.ok, `exit=${shorthandResult.exitCode}`);
+  check('type shorthand: default name from adapter', shorthandResult.agentName === 'opencode', shorthandResult.agentName);
 
   section('Multi-turn Conversation against the fake stub');
   const cwd = freshRepo('smoke-offline-');

@@ -172,10 +172,13 @@ export type ProxyConfig = {
   noProxy?: string;
 };
 
-/** Agent configuration handed to createAgent(). */
-export type AgentConfig = {
-  name: string;
-  adapter: CliAdapter;
+/** Built-in CLI adapter selected by the createAgent() shorthand. */
+export type BuiltInAgentType = 'opencode' | 'claude' | 'codex';
+
+/** Configuration shared by built-in and custom adapters. */
+export type AgentConfigBase = {
+  /** Display label. Defaults to the selected adapter's name. */
+  name?: string;
   cwd?: string;
   /** Override the command from the adapter (rarely needed). */
   command?: string;
@@ -214,4 +217,27 @@ export type AgentConfig = {
     /** Collect git diff + changed files after the run. Default: true. */
     enabled?: boolean;
   };
+};
+
+/**
+ * Agent configuration handed to createAgent().
+ *
+ * Use `type` for a built-in adapter, or pass `adapter` for custom/advanced
+ * configuration. The two options are intentionally mutually exclusive.
+ */
+export type AgentConfig = AgentConfigBase & (
+  | {
+      type: BuiltInAgentType;
+      adapter?: never;
+    }
+  | {
+      type?: never;
+      adapter: CliAdapter;
+    }
+);
+
+/** Fully resolved configuration used internally by the runtime. */
+export type ResolvedAgentConfig = Omit<AgentConfigBase, 'name'> & {
+  name: string;
+  adapter: CliAdapter;
 };

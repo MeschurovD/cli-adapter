@@ -25,7 +25,7 @@ import {
 ## The 4 ways to run
 
 ```ts
-const agent = createAgent({ name: 'x', adapter: claudeCodeAdapter(), cwd: '.' });
+const agent = createAgent({ type: 'claude', cwd: '.' });
 
 await agent.run(input);          // → Promise<AgentResult>  (one-shot)
 const run = agent.start(input);  // → Run (live events); then await run.wait()
@@ -39,8 +39,8 @@ const chat = agent.conversation(); // multi-turn (see below)
 
 ```ts
 createAgent({
-  name: string,                 // label
-  adapter: CliAdapter,          // openCodeAdapter() | claudeCodeAdapter() | codexAdapter()
+  type: 'opencode' | 'claude' | 'codex', // built-in adapter
+  name?: string,                // label; defaults to adapter name
   cwd?: string,                 // working dir (default process.cwd())
   output?: 'events' | 'pretty', // default 'events' (prints nothing)
   insecureTls?: boolean,        // NODE_TLS_REJECT_UNAUTHORIZED=0 (Node CLIs only)
@@ -50,6 +50,9 @@ createAgent({
   git?: { enabled?: boolean },  // collect diff after run, default true
 })
 ```
+
+For adapter-specific options or a custom CLI, replace `type` with
+`adapter: CliAdapter`. Pass exactly one of `type` or `adapter`.
 
 ## AgentResult (what run()/wait() resolve to)
 
@@ -158,7 +161,7 @@ await run.wait();
 Compare two agents on one task (each in its own cwd):
 ```ts
 const [a, b] = await Promise.all([
-  createAgent({ name:'oc', adapter: openCodeAdapter(), cwd: dirA }).run({ task }),
-  createAgent({ name:'cc', adapter: claudeCodeAdapter(), cwd: dirB }).run({ task }),
+  createAgent({ type:'opencode', cwd: dirA }).run({ task }),
+  createAgent({ type:'claude', cwd: dirB }).run({ task }),
 ]);
 ```

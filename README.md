@@ -37,11 +37,10 @@ Requires Node 20+ and whichever target CLI you use on your `PATH`
 ## Quick start
 
 ```ts
-import { createAgent, claudeCodeAdapter } from 'cli-agent-flow';
+import { createAgent } from 'cli-agent-flow';
 
 const agent = createAgent({
-  name: 'claude',
-  adapter: claudeCodeAdapter(),     // or openCodeAdapter() / codexAdapter()
+  type: 'claude',                   // 'opencode' | 'claude' | 'codex'
   cwd: './my-project',              // the agent works here
   output: 'pretty',                 // render a live timeline (optional)
   recording: { enabled: true },     // persist to ./.agent-runs (optional)
@@ -169,12 +168,28 @@ await replayRun(recordingPath, {
 > Gitignore `.agent-runs/` if it lives inside the agent's working tree, or it
 > shows up in the agent's own git diff.
 
-## Adapters
+## Built-in types and adapters
+
+For the built-in CLIs, select the implementation by name:
 
 ```ts
-openCodeAdapter({ binary?, autoApprove?, showThinking? })
-claudeCodeAdapter({ binary?, autoApprove? })
-codexAdapter({ binary?, autoApprove? })
+createAgent({ type: 'opencode', cwd });
+createAgent({ type: 'claude', cwd });
+createAgent({ type: 'codex', cwd });
+```
+
+The display `name` defaults to the selected adapter's name and can still be
+overridden.
+
+Use an explicit adapter when you need adapter-specific options, a custom binary,
+or support for another CLI:
+
+```ts
+createAgent({
+  name: 'custom-opencode',
+  adapter: openCodeAdapter({ binary, autoApprove, showThinking }),
+  cwd,
+});
 ```
 
 `autoApprove` (default `true`) passes the CLI's skip-permissions flag so
@@ -195,10 +210,10 @@ Route an agent's traffic through a proxy without exporting env vars globally:
 
 ```ts
 // shorthand — sets HTTP_PROXY + HTTPS_PROXY (and lowercase) for the child:
-createAgent({ name, adapter, proxy: 'http://user:pass@host:3128' });
+createAgent({ type: 'opencode', proxy: 'http://user:pass@host:3128' });
 
 // granular:
-createAgent({ name, adapter, proxy: {
+createAgent({ type: 'opencode', proxy: {
   http:  'http://user:pass@host:3128',
   https: 'http://user:pass@host:3128',
   noProxy: 'localhost,127.0.0.1',

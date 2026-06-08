@@ -1,9 +1,19 @@
 import { Run } from './run.js';
 import { Conversation } from './conversation.js';
-import type { AgentConfig, AgentResult, AgentRunInput } from './types.js';
+import { resolveAgentConfig } from './config.js';
+import type {
+  AgentConfig,
+  AgentResult,
+  AgentRunInput,
+  ResolvedAgentConfig,
+} from './types.js';
 
 export class Agent {
-  constructor(private readonly config: AgentConfig) {}
+  private readonly config: ResolvedAgentConfig;
+
+  constructor(config: AgentConfig) {
+    this.config = resolveAgentConfig(config);
+  }
 
   /** Simple fire-and-await: start a run and resolve with the result. */
   run(input: AgentRunInput): Promise<AgentResult> {

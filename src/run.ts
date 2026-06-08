@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events';
+import { resolveAgentConfig } from './config.js';
 import { collectGit } from './git/git.js';
 import { spawnPipe, type PipeHandle } from './runner/pipe.js';
 import { Recorder, type RunManifest } from './recording/recorder.js';
@@ -9,6 +10,7 @@ import type {
   AgentRunInput,
   AgentSemanticEvent,
   ProxyConfig,
+  ResolvedAgentConfig,
   RunStatus,
   TerminalChunkEvent,
 } from './types.js';
@@ -43,7 +45,7 @@ export class Run extends EventEmitter {
   readonly id = generateRunId();
   status: RunStatus = 'pending';
 
-  private readonly config: AgentConfig;
+  private readonly config: ResolvedAgentConfig;
   private readonly input: AgentRunInput;
   private readonly cwd: string;
 
@@ -65,7 +67,7 @@ export class Run extends EventEmitter {
 
   constructor(config: AgentConfig, input: AgentRunInput) {
     super();
-    this.config = config;
+    this.config = resolveAgentConfig(config);
     this.input = input;
     this.cwd = config.cwd ?? process.cwd();
     this.resultPromise = new Promise((resolve) => {
