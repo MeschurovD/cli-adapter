@@ -1,0 +1,31 @@
+{
+  "name": "cli-agent-flow",
+  "version": "0.0.1",
+  "description": "TypeScript runtime for running CLI coding agents (OpenCode, Codex, Claude Code) as managed executors: streaming, recording, replay and git diff.",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "example:fake": "tsx examples/run-fake.ts",
+    "example:opencode": "tsx examples/run-opencode.ts",
+    "example:stream": "tsx examples/stream-opencode.ts",
+    "example:claude": "tsx examples/run-claude.ts",
+    "example:codex": "tsx examples/run-codex.ts",
+    "example:chat-fake": "tsx examples/chat-fake.ts",
+    "example:chat-claude": "tsx examples/chat-claude.ts",
+    "example:chat-codex": "tsx examples/chat-codex.ts",
+    "example:chat-opencode": "tsx examples/chat-opencode.ts",
+    "example:replay": "tsx examples/replay-last.ts",
+    "verify:claude": "tsx examples/verify-claude-parse.ts",
+    "verify:codex": "tsx examples/verify-codex-parse.ts",
+    "smoke": "tsx examples/smoke.ts offline",
+    "smoke:opencode": "tsx examples/smoke.ts opencode",
+    "smoke:claude": "tsx examples/smoke.ts claude",
+    "smoke:codex": "tsx examples/smoke.ts codex",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0"
+  }
+}
